@@ -83,8 +83,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 46px}
     <section><h2>What if things go wrong?</h2><p>This runs the full model again for each situation, using your current settings.</p><button class="btn" id="stress" style="margin-top:14px">Run the stress tests</button><div class="scroll" id="t-stress"></div></section>
   </div>
 </div>
-<div class="wrap"><section id="sources" style="border-top:1px solid var(--line)"><h2>What the model is built on</h2><p>Published data where it exists, and stated estimates where it doesn't. Results are estimates, not forecasts.</p><div class="scroll" id="t-src"></div></section>
-<section id="code" style="border-top:1px solid var(--line)"><h2>All the code</h2><p>This page runs these exact Python files in your browser. There is no separate version for the website.</p>
+<div class="wrap"><section id="sources" style="border-top:1px solid var(--line)"><h2>Data sources</h2><div class="scroll" id="t-src"></div></section>
+<section id="code" style="border-top:1px solid var(--line)"><h2>All the code</h2>
 <div class="codebar"><a class="btn main" id="gh" hidden target="_blank" rel="noopener">Open the code on GitHub</a><button class="btn" id="zip">Download all files (.zip)</button><button class="btn" id="copy">Copy this file</button></div>
 <div class="tabs" role="tablist" id="tabs"></div><pre id="src" tabindex="0" aria-label="Source code"></pre></section></div>
 </main>
@@ -188,7 +188,7 @@ function render(){const s=R.settings,I=R.income,f=R.insurer,one=1-f.pays,V=R.ver
   ['Shape of market ups and downs','Nifty 50 with dividends, 2001-25','<a href="https://strota.in/nifty-50-returns">Strota</a>','Published'],['Bond yield movements','10-year government bonds, 2010-25','<a href="https://taxindiaonline.com/RC2/union_budget/ub2026-27/es2025-26/stat/tab3.7.pdf">Economic Survey 2025-26</a>','Published'],['Inflation movements','Consumer prices, 2001-25','<a href="https://fred.stlouisfed.org/series/FPCPITOTLZGIND">World Bank, via FRED</a>','Published'],
   ['Customers leaving in years 1 to 5','Middle figure of 21 insurers','<a href="https://cafemutual.com/news/insurance/39390-persistency-ratio-h1-fy27-which-life-insurer-has-the-most-loyal-customers">Cafemutual, November 2026</a>','Published'],['Average share return',pct(s.equity_return,1)+' a year','Set so savings grow about 9% a year before fees; below Nifty history','Estimate'],['Average bond yield and inflation',pct(s.bond_yield,1)+' and '+pct(s.inflation,1),'Close to recent Indian averages','Estimate'],
   ['Lifespans rising','Death rates fall '+pct(s.improvement,1)+' a year','Matches the <a href="https://d-nb.info/1388390752/34">UN-based projection</a> for Indian life expectancy at 60','Estimate'],['Customers leaving after year 5',pct(.06*s.leave_scale,1)+' a year','A little below the rates seen in years 4 and 5','Estimate'],['Insurer costs','About 10% of contributions','Checked against <a href="https://www.jmfinancialservices.in/market-news-and-insights/1686981">SBI Life\'s 10.6% total cost ratio</a>','Estimate']];
- $('#t-src').innerHTML=`<table><thead><tr><th>Input</th><th>What the model uses</th><th>Source</th><th>Type</th></tr></thead><tbody>${src.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;life(false)}
+ $('#t-src').innerHTML=`<table><thead><tr><th>Input</th><th>Value used</th><th>Source</th><th>Type</th></tr></thead><tbody>${src.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;life(false)}
 /* ---------- code */
 let cur='model.py';const show=f=>{cur=f;$('#src').textContent=FILES[f];$('#src').scrollTop=0;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.textContent==f))};
 $('#tabs').innerHTML=SHOWN.map(f=>`<button role="tab">${f}</button>`).join('');document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.textContent));show(cur);
