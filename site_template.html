@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>One Pension: test the model</title>
+<meta name="description" content="A live simulation of One Pension, a life insurance policy that pays an income until both spouses have died.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10313d;--soft:#4d6871;--line:#cfdcdf;--wash:#eaf2f3;--paper:#fff;--one:#1c6fd1;--own:#e2601f;--calm:#0b8f78;--he:#38606d;--she:#8fb0b9;--bad:#b3261e;--good:#0b7a4b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.12;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.2vw,3.7rem);font-weight:700}h2{font-size:clamp(1.55rem,3vw,2.2rem);font-weight:700}h3{font-size:1.15rem;font-weight:700}
+p{margin:0;max-width:68ch}a{color:var(--one)}small,.note{font-size:.88rem;color:var(--soft)}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--one);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:22px;height:56px}header b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.12rem;white-space:nowrap}
+nav{display:flex;gap:18px;margin-left:auto}nav a{color:var(--ink);text-decoration:none;font-size:.95rem;white-space:nowrap}nav a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:4px;cursor:pointer;text-decoration:none;font-weight:700}
+.btn:hover{background:var(--wash)}.btn.main{background:var(--ink);color:#fff}.btn.main:hover{background:#1d4a5a}.btn:disabled{opacity:.55;cursor:progress}
+.btn.small{min-height:36px;padding:4px 14px;font-size:.93rem}
+.hero{padding-top:52px;padding-bottom:40px}.hero .top{display:grid;grid-template-columns:1.25fr 1fr;gap:20px 48px;align-items:end;margin-bottom:34px}
+.life{background:var(--wash);padding:24px 26px 18px;border-radius:6px}.life .bar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:10px}
+.life .bar p{font-size:1.06rem;min-height:3.1em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:26px 0 0;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.steps li{padding:16px 22px 4px 0}.steps li+li{padding-left:22px;border-left:1px solid var(--line)}.steps p{margin-top:5px;font-size:.97rem}
+section{padding:46px 0}section>h2+p{margin-top:10px}
+.lab{display:grid;grid-template-columns:318px minmax(0,1fr);gap:0 52px;border-top:1px solid var(--line)}
+aside{padding:36px 0}aside .in{position:sticky;top:74px;max-height:calc(100vh - 90px);overflow:auto;padding:2px 12px 10px 2px}
+.ctl{margin:15px 0}.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:.96rem}.ctl output{font-weight:700;white-space:nowrap}
+.ctl input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--ink);cursor:pointer}.ctl .note{display:block;line-height:1.35;font-size:.83rem}
+.ctl.off output::after{content:" (changed)";font-weight:400;color:var(--own);font-size:.83rem}
+.ctl select,.ctl input[type=number]{width:100%;min-height:40px;border:1px solid var(--soft);border-radius:4px;background:#fff;padding:4px 10px;margin-top:4px}
+summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px}
+.runbar{display:flex;gap:10px;margin:18px 0 0;padding:10px 0;background:#fff;position:sticky;bottom:0;z-index:9}.runbar .main{flex:1}#status{font-size:.92rem;min-height:2.8em;color:var(--soft)}#status.err{color:var(--bad)}
+.out section:first-child{padding-top:36px}.out section+section{border-top:1px solid var(--line)}
+.verdict{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid var(--line)}.verdict li{display:grid;grid-template-columns:74px 1fr auto;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.verdict b.p{color:var(--good)}.verdict b.f{color:var(--bad)}.verdict span:last-child{font-weight:700;white-space:nowrap}.verdict small{display:block}
+.chart{position:relative;margin-top:20px}.chart svg{display:block;width:100%;overflow:visible}.chart text{font-family:"Atkinson Hyperlegible",sans-serif;fill:var(--ink)}.chart .m{fill:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:.88rem;line-height:1.4;padding:8px 11px;border-radius:4px;opacity:0;white-space:nowrap;z-index:5}.tip.on{opacity:1}.tip i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:38px 44px;margin-top:28px}.two p{font-size:.95rem;color:var(--soft);margin-top:3px}
+.scroll{overflow-x:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:.97rem}th,td{text-align:left;padding:10px 16px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}td.n,th.n{text-align:right;white-space:nowrap}tr.us td{font-weight:700}
+.limits{padding-left:20px;margin:18px 0 0}.limits li{margin:9px 0;max-width:72ch}
+.codebar{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--ink)}.tabs button{border:0;background:none;padding:9px 16px;cursor:pointer;border-radius:4px 4px 0 0;min-height:42px}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+pre{margin:0;background:var(--wash);padding:20px;overflow:auto;max-height:560px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+footer{border-top:1px solid var(--line);padding:26px 0 46px}
+@media(max-width:1000px){.lab{display:block}aside{padding:26px 0 8px}aside .in{position:static;max-height:none;overflow:visible;padding:0}nav a:not(.keep){display:none}.steps{grid-template-columns:1fr 1fr}.steps li:nth-child(3){border-left:0;padding-left:0}}
+@media(max-width:700px){.wrap{padding:0 18px}.hero{padding-top:32px;padding-bottom:26px}.hero .top,.two{grid-template-columns:minmax(0,1fr)}.life{padding:18px 14px}.life .bar{display:block}.life .bar .btn{margin-top:12px;width:100%}.steps{grid-template-columns:1fr}.steps li,.steps li+li{border-left:0;padding:14px 0;border-bottom:1px solid var(--line)}.verdict li{grid-template-columns:52px 1fr auto;gap:10px}table{min-width:640px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>One Pension</b><nav aria-label="Sections"><a href="#how">How it works</a><a href="#lab">Test it</a><a href="#limits">Limits</a><a href="#sources">Sources</a><a class="keep" href="#code">See all the code</a></nav></div></header>
+<main>
+<div class="wrap hero">
+  <div class="top"><h1>An income that lasts as long as either of you does</h1>
+  <p>One Pension is a life insurance policy. It turns monthly savings into a pension that is paid until both spouses have died. This page runs the model behind it, so you can test it yourself.</p></div>
+  <div class="life"><div class="bar"><p id="story" aria-live="polite"></p><button class="btn" id="next">Show another couple</button></div><div class="chart" id="c-life"></div>
+  <p class="note" style="margin-top:8px">One random couple from the simulation, not picked by hand. "Own fund" is the money that would have bought the pension, invested by the couple and paying them the same income.</p></div>
+</div>
+<div class="wrap"><section id="how" style="padding-top:14px"><h2>How One Pension works</h2>
+  <ol class="steps"><li><h3>Save until 60</h3><p>Pay monthly, rising <b data-v="step_up"></b> a year. The money is invested in the market.</p></li>
+  <li><h3>Protected on the way</h3><p>If the customer dies before 60, the insurer pays every remaining contribution.</p></li>
+  <li><h3>Split at 60</h3><p><b data-v="pension_share"></b> becomes a pension. <b data-v="emergency_share"></b> stays available for emergencies.</p></li>
+  <li><h3>Paid for life</h3><p>The pension rises <b data-v="pension_rise"></b> a year until both spouses have died.</p></li></ol>
+  <h3 style="margin-top:36px">How the test works</h3><p style="margin-top:6px">The model creates thousands of possible futures. Each has its own share returns, interest rates, inflation and lifespans. The customer and the insurer go through the same futures, and the model counts how often each does well.</p></section></div>
+<div class="wrap lab" id="lab">
+  <aside><div class="in"><h2 style="font-size:1.45rem">Change the settings</h2><p class="note" style="margin-top:6px">It starts with our proposed design. Change anything, then press Run.</p>
+    <div id="main"></div><details id="adv-d"><summary>More settings</summary><div id="adv"></div></details>
+    <div class="runbar"><button class="btn main" id="run">Run the model</button><button class="btn" id="reset">Reset</button></div><p id="status" role="status"></p></div></aside>
+  <div class="out">
+    <section><h2 id="v-head"></h2><p id="v-sub"></p><ul class="verdict" id="verdict"></ul></section>
+    <section><h2>Is the couple better protected?</h2><p id="t-cust"></p><div class="chart" id="c-curve"></div><p class="note" style="margin-top:12px">Share of couples whose income has run out while at least one spouse is alive. Both options start with the same money and pay the same income. One Pension is drawn at the overall chance that the insurer can't pay every pension.</p>
+      <h3 style="margin-top:34px">How much pension do they get?</h3><p id="t-pen" style="margin-top:6px"></p></section>
+    <section><h2>Does it work for the insurer?</h2><p id="t-ins"></p>
+      <div class="two"><div><h3>Where the profit comes from</h3><p>Per customer, in today's money</p><div class="chart" id="c-items"></div></div>
+      <div><h3>How often it makes money</h3><p>Profit as a share of first-year contributions</p><div class="chart" id="c-hist"></div></div>
+      <div><h3>When it breaks even</h3><p>Average running profit per policy sold</p><div class="chart" id="c-run"></div></div>
+      <div><h3>How many customers stay</h3><p>Share still in the plan while saving</p><div class="chart" id="c-stay"></div></div></div></section>
+    <section><h2>What if things go wrong?</h2><p>This runs the full model again for each situation, using your current settings.</p><button class="btn" id="stress" style="margin-top:14px">Run the stress tests</button><div class="scroll" id="t-stress"></div></section>
+    <section id="limits"><h2>Limits</h2><p>One Pension is built for couples who want a steady income for life. It is not the best choice for everyone.</p><ul class="limits" id="lim"></ul>
+      <h3 style="margin-top:30px">A tougher comparison</h3><p style="margin-top:6px">This test uses the whole pot and adds random emergencies and actual inflation. It also includes a careful retiree who re-plans spending every year.</p><div class="scroll" id="t-full"></div>
+      <p class="note" style="margin-top:12px">Runs out: income and savings cover less than half of normal spending in some year. Falls short: living spending drops below 75% of normal in some year. The overall score combines income, risk and money left to family; higher is better. This comparison came first. The main one was later changed to same money, same income.</p></section>
+  </div>
+</div>
+<div class="wrap"><section id="sources" style="border-top:1px solid var(--line)"><h2>What the model is built on</h2><p>Published data where it exists, and stated estimates where it doesn't. Results are estimates, not forecasts.</p><div class="scroll" id="t-src"></div></section>
+<section id="code" style="border-top:1px solid var(--line)"><h2>All the code</h2><p>This page runs these exact Python files in your browser. There is no separate version for the website.</p>
+<div class="codebar"><a class="btn main" id="gh" hidden target="_blank" rel="noopener">Open the code on GitHub</a><button class="btn" id="zip">Download all files (.zip)</button><button class="btn" id="copy">Copy this file</button></div>
+<div class="tabs" role="tablist" id="tabs"></div><pre id="src" tabindex="0" aria-label="Source code"></pre></section></div>
+</main>
+<footer><div class="wrap"><p class="note">Team simulation for a case competition. It leaves out income tax and can't show whether people would buy the product.</p></div></footer>
+<script type="application/json" id="files">/*FILES*/</script>
+<script type="application/json" id="base">/*BASE*/</script>
+<script>
+/* To point the GitHub button somewhere specific, put the address here. On GitHub Pages it is worked out automatically. */
+const REPO_URL = "";
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.0/full/";
+const $=s=>document.querySelector(s), FILES=JSON.parse($('#files').textContent), BASE=JSON.parse($('#base').textContent), SHOWN=['model.py','inputs.py','web.py','run.py','checks.py','README.md'];
+let R=BASE, pick=0;
+const pct=(v,d=0)=>v==null?'-':(100*v).toFixed(d)+'%', p1=v=>pct(v,Math.abs(v)<.1&&v!==0?1:0);
+const rs=v=>(v<0?'−':'')+'₹'+Math.round(Math.abs(v)).toLocaleString('en-IN'), esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const lakh=v=>v>=1e7?'₹'+(v/1e7).toFixed(1)+' crore':v>=1e5?'₹'+(v/1e5).toFixed(1)+' lakh':rs(v);
+/* ---------- settings */
+const MAIN=[['start_age','Age when saving starts',35,55,1,v=>v],['contribution','Monthly contribution',1000,25000,500,rs],
+ ['emergency_share','Kept for emergencies at 60',0,.5,.05,v=>pct(v)],['pension_rise','Yearly rise in the pension',0,.08,.005,v=>pct(v,1)],
+ ['equity_return','Average share return a year',.05,.14,.005,v=>pct(v,1),'Nifty 50 with dividends has made 14.4% a year since 2001'],['equity_vol','Market ups and downs',.3,1.5,.1,v=>v==1?'As in 2001-25':(+v).toFixed(1)+' times normal'],
+ ['improvement','How fast lifespans rise',0,.025,.0025,v=>pct(v,2)+' a year','Yearly fall in death rates. The insurer prices for 1%'],['leave_scale','Customers who leave early',.4,1.8,.1,v=>v==1?'Industry level':(+v).toFixed(1)+' times normal']];
+const ADV=[['step_up','Yearly rise in contributions',0,.12,.01,v=>pct(v)],['bad_start','Fund fall in the bad-start test',.05,.4,.05,v=>pct(v)],['inflation','Average inflation',.02,.09,.005,v=>pct(v,1)],['bond_yield','Average bond yield',.04,.1,.005,v=>pct(v,1)],
+ ['fund_fee','Fund fee a year',0,.02,.0005,v=>pct(v,2)],['contribution_fee','Contribution fee',0,.06,.005,v=>pct(v,1)],['pension_margin','Insurer\'s margin on pensions',0,.02,.0025,v=>pct(v,2)],['cost_scale','Insurer costs',.6,1.6,.1,v=>v==1?'As planned':(+v).toFixed(1)+' times planned']];
+const S={}; [...MAIN,...ADV].forEach(c=>S[c[0]]=BASE.settings[c[0]]); S.futures=BASE.settings.futures; S.seed=BASE.settings.seed;
+function control([k,l,a,b,s,f,h]){return `<div class="ctl" data-k="${k}"><label for="i-${k}"><span>${l}</span><output>${f(S[k])}</output></label><input type="range" id="i-${k}" min="${a}" max="${b}" step="${s}" value="${S[k]}">${h?`<span class="note">${h}</span>`:''}</div>`}
+$('#main').innerHTML=MAIN.map(control).join('');
+$('#adv').innerHTML=ADV.map(control).join('')+`<div class="ctl"><label for="i-futures">Number of futures</label><select id="i-futures">${[1000,2000,5000,10000].map(n=>`<option value="${n}"${n==S.futures?' selected':''}>${n.toLocaleString('en-IN')}</option>`).join('')}</select><span class="note">More is steadier but slower</span></div><div class="ctl"><label for="i-seed">Random draw</label><input type="number" id="i-seed" min="1" max="99999" value="${S.seed}"><span class="note">Change it to test with different luck</span></div>`;
+const same=(k)=>Math.abs(S[k]-BASE.settings[k])<1e-9, changed=()=>Object.keys(S).filter(k=>!same(k));
+document.querySelectorAll('.ctl[data-k]').forEach(el=>{const k=el.dataset.k,c=[...MAIN,...ADV].find(x=>x[0]==k),i=el.querySelector('input');i.oninput=()=>{S[k]=+i.value;el.querySelector('output').textContent=c[5](S[k]);el.classList.toggle('off',!same(k));dirty()}});
+$('#i-futures').onchange=e=>{S.futures=+e.target.value;dirty()}; $('#i-seed').onchange=e=>{const v=Math.min(99999,Math.max(1,Math.round(+e.target.value)||BASE.settings.seed));e.target.value=v;S.seed=v;dirty()};
+const say=(t,e)=>{$('#status').textContent=t;$('#status').classList.toggle('err',!!e)};
+const matches=()=>Object.keys(S).every(k=>Math.abs(S[k]-R.settings[k])<1e-9);
+function dirty(){say(matches()?'The results match these settings.':'Settings changed. Press Run to update the results.')}
+$('#reset').onclick=()=>{Object.keys(S).forEach(k=>S[k]=BASE.settings[k]);[...MAIN,...ADV].forEach(c=>{const el=document.querySelector(`[data-k=${c[0]}]`);el.querySelector('input').value=S[c[0]];el.querySelector('output').textContent=c[5](S[c[0]]);el.classList.remove('off')});$('#i-futures').value=S.futures;$('#i-seed').value=S.seed;R=BASE;pick=0;$('#t-stress').innerHTML='';render();say('Back to our proposed design.')};
+/* ---------- Python, in a background worker */
+let W=null,wait={},id=0;
+const WORKER=`let py;const ready=async(d)=>{if(py)return;importScripts(d.base+'pyodide.js');postMessage({say:'Loading Python. The first run downloads about 15 MB.'});const p=await loadPyodide({indexURL:d.base});await p.loadPackage('numpy');for(const f in d.files)if(f.endsWith('.py'))p.FS.writeFile(f,d.files[f]);await p.runPythonAsync("import sys\\nsys.path.insert(0,'.')\\nimport web");py=p};
+onmessage=async e=>{const d=e.data;try{await ready(d);if(d.note)postMessage({say:d.note});const w=py.pyimport('web');const r=d.fn=='run'?w.run(d.text):d.fn=='stress'?w.stress(d.text,d.name):w.stress_names();postMessage({id:d.id,ok:r})}catch(x){postMessage({id:d.id,err:String(x&&x.message||x)})}}`;
+function call(fn,x={}){if(!W){W=new Worker(URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'})));W.onmessage=e=>{const d=e.data;if(d.say)return say(d.say);const w=wait[d.id];delete wait[d.id];d.err?w[1](new Error(d.err)):w[0](JSON.parse(d.ok))};W.onerror=e=>{Object.values(wait).forEach(w=>w[1](new Error(e.message||'Python could not start')));wait={};W=null}}
+ return new Promise((a,b)=>{wait[++id]=[a,b];W.postMessage({id,fn,base:PYODIDE,files:FILES,text:JSON.stringify(S),...x})})}
+const busy=b=>['#run','#stress','#reset'].forEach(q=>$(q).disabled=b);
+function fail(e){W&&W.terminate();W=null;say(navigator.onLine===false?'You are offline. Connect to the internet and press Run again. The results shown are still valid for their own settings.':'The model could not run. Check your connection and press Run again. ('+e.message.split('\n').filter(Boolean).pop().slice(0,140)+')',1)}
+$('#run').onclick=async()=>{busy(true);const t=performance.now();say('Starting Python…');try{R=await call('run',{note:`Running ${S.futures.toLocaleString('en-IN')} futures…`});pick=0;$('#t-stress').innerHTML='';render();say(`Done. ${S.futures.toLocaleString('en-IN')} futures in ${((performance.now()-t)/1000).toFixed(1)} seconds.${changed().length?'':' These are the settings we propose.'}`)}catch(e){fail(e)}busy(false)};
+$('#stress').onclick=async()=>{busy(true);const rows=[];try{const names=await call('names',{note:'Starting the stress tests…'});for(const n of names){rows.push(await call('stress',{name:n,note:`Stress test ${rows.length+1} of ${names.length}…`}));
+ $('#t-stress').innerHTML=`<table><thead><tr><th>Situation</th><th class="n">Own fund runs out</th><th class="n">Insurer can't pay every pension</th><th class="n">Insurer margin</th><th class="n">Insurer loses money</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${p1(r.own)}</td><td class="n">${p1(r.one)}</td><td class="n">${p1(r.margin)}</td><td class="n">${p1(r.loss)}</td></tr>`).join('')}</tbody></table>`}say('Stress tests done.')}catch(e){fail(e)}busy(false)};
+/* ---------- charts */
+const svg=(w,h,b,l)=>`<svg viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="${esc(l).replace(/"/g,'&quot;')}">${b}</svg>`;
+const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`, path=(xs,ys,X,Y)=>xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join('');
+const nice=(m,n=4)=>{if(m<=0)return 1;const p=10**Math.floor(Math.log10(m/n));return [1,2,2.5,5,10].map(k=>k*p).find(k=>k*n>=m*.999)};
+function hover(el,w,h,l,r,xs,X,html){const t=document.createElement('div');t.className='tip';el.append(t);const s=el.querySelector('svg'),ln=document.createElementNS('http://www.w3.org/2000/svg','line');Object.entries({y1:14,y2:h-30,stroke:'#10313d','stroke-width':1,opacity:0}).forEach(a=>ln.setAttribute(...a));s.append(ln);
+ const mv=e=>{const b=s.getBoundingClientRect(),q=(e.clientX-b.left)*w/b.width;if(q<l-8||q>w-r+8)return lv();let k=0;xs.forEach((x,i)=>{if(Math.abs(X(x)-q)<Math.abs(X(xs[k])-q))k=i});ln.setAttribute('x1',X(xs[k]));ln.setAttribute('x2',X(xs[k]));ln.setAttribute('opacity',.45);t.innerHTML=html(k);t.classList.add('on');const px=X(xs[k])*b.width/w;t.style.left=Math.max(0,Math.min(b.width-t.offsetWidth,px+12))+'px';t.style.top='18px'},lv=()=>{t.classList.remove('on');ln.setAttribute('opacity',0)};s.addEventListener('pointermove',mv);s.addEventListener('pointerdown',mv);s.addEventListener('pointerleave',lv)}
+const dot=c=>`<i style="background:${c}"></i>`;
+function life(anim){const c=R.couples[pick%R.couples.length],el=$('#c-life'),w=el.clientWidth||900,nar=w<620,sa=R.settings.start_age,gap=R.settings.spouse_gap,N=R.years,L=nar?92:150,rr=nar?10:18,x1=Math.max(100,Math.ceil((sa+c.end+2)/5)*5),X=a=>L+(a-sa)*(w-L-rr)/(x1-sa);
+ const row=(y,l,a,b,col,t,hatch)=>tx(0,y+15,l,`font-size="${nar?13:15}"`)+(b>a?`<rect x="${X(sa+a)}" y="${y}" width="${Math.max(2,X(sa+b)-X(sa+a))}" height="21" rx="2" fill="${col}"/>`+(t&&X(sa+b)-X(sa+a)>t.length*7.4+12?tx(X(sa+a)+8,y+15,t,'font-size="13" style="fill:#fff"'):''):'');
+ const own=c.out==null?c.end:c.out,ins=c.his<N?c.his:N;let b='',y=4;
+ b+=row(y,'Customer',0,c.his,'var(--he)');y+=28;b+=row(y,'Spouse',0,c.hers,'var(--she)');y+=40;
+ b+=row(y,'Saving',0,ins,'var(--calm)',c.his<N?'They pay':'They pay every month');if(c.his<N)b+=row(y,'',c.his,N,'var(--one)','Insurer pays');y+=40;
+ b+=row(y,'One Pension',N,c.end,'var(--one)','Pension paid');y+=28;b+=row(y,'Own fund',N,own,'var(--own)','Same income paid');
+ if(c.out!=null){const a=X(sa+c.out),z=X(sa+c.end);b+=`<rect x="${a}" y="${y+.75}" width="${Math.max(2,z-a)}" height="19.5" rx="2" fill="#fff" stroke="var(--own)" stroke-width="1.5" stroke-dasharray="4 3"/>`+(z-a>74?tx(a+8,y+15,'Run out','font-size="13" style="fill:var(--own)"'):'')}
+ y+=46;const H=nar?96:120,mx=Math.max(...c.pot,...c.fund)*1.05,Y=v=>y+H-v/mx*H,ages=[...c.pot.map((_,i)=>sa+i)],fa=c.fund.map((_,i)=>60+i);
+ b+=tx(0,y+12,nar?'Own':'Own fund,','font-size="'+(nar?13:15)+'"')+tx(0,y+30,nar?'fund':"today's money",'font-size="'+(nar?13:15)+'"')+`<line x1="${L}" x2="${w-rr}" y1="${y+H}" y2="${y+H}" stroke="var(--ink)"/>`;
+ b+=`<path d="${path(ages,c.pot,X,Y)}" fill="none" stroke="var(--calm)" stroke-width="2.5"/><path d="${path(fa,c.fund,X,Y)}L${X(fa.at(-1))} ${y+H}L${X(60)} ${y+H}Z" fill="var(--own)" opacity=".14"/><path d="${path(fa,c.fund,X,Y)}" fill="none" stroke="var(--own)" stroke-width="2.5"/>`;
+ for(let a=sa;a<=x1;a+=nar?15:5)b+=tx(X(a),y+H+19,a,'text-anchor="middle" font-size="13" class="m"');b+=`<line x1="${X(60)}" x2="${X(60)}" y1="0" y2="${y+H}" stroke="var(--ink)" stroke-dasharray="2 4"/>`+tx(w-rr,y+H+38,"Customer's age",'text-anchor="end" font-size="13" class="m"');
+ const h=y+H+42;el.innerHTML=svg(w,h,`<defs><clipPath id="cp"><rect id="cr" x="0" y="-5" height="${h+10}" width="${w}"/></clipPath></defs><g clip-path="url(#cp)">${b}</g>`,'Timeline of one simulated couple');
+ if(anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=$('#cr'),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1100);r.setAttribute('width',L+(w-L)*(1-(1-k)**2));if(k<1)requestAnimationFrame(f)})(t0)}
+ const ha=sa+c.his-1,sh=sa-gap+c.hers-1,early=c.his<=N,no=c.end-(c.out??c.end);
+ $('#story').innerHTML=(early?`He dies at ${ha}, so <b>the insurer finishes the saving</b>. She lives to ${sh}. `:`He lives to ${ha} and she lives to ${sh}. `)+(c.out==null?'This time, their own fund would have lasted too. ':`Their own fund runs out when he ${c.his>c.out?'is':'would be'} ${sa+c.out}, leaving <b>${no} ${no==1?'year':'years'} without that income</b>. `)+'One Pension pays until both have died.'}
+$('#next').onclick=()=>{pick++;life(true)};
+function lines(q,series,xs,o){const el=$(q),w=el.clientWidth||600,h=o.h||300,big=w>560,L=o.l||46,r=o.end&&big?178:16,X=x=>L+(x-xs[0])*(w-L-r)/(xs.at(-1)-xs[0]),all=series.flatMap(s=>s.y),st=nice(Math.max(...all,o.min||0)-Math.min(0,...all),4),hi=Math.max(st,Math.ceil(Math.max(...all,o.min||0)/st-.001)*st),lo=Math.floor(Math.min(0,...all)/st+.001)*st,Y=v=>14+(hi-v)*(h-44)/(hi-lo);let b='';
+ for(let v=lo;v<=hi+st/9;v+=st)b+=`<line x1="${L}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<st/9?'var(--ink)':'var(--line)'}"/>`+tx(L-8,Y(v)+5,o.f(v),'text-anchor="end" font-size="13" class="m"');
+ xs.forEach(x=>{if((x-o.x0)%(o.step*(big?1:2))==0)b+=tx(X(x),h-10,x,'text-anchor="middle" font-size="13" class="m"')});
+ series.forEach(s=>b+=`<path d="${path(xs,s.y,X,Y)}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.6}" stroke-linejoin="round"/>`);
+ if(o.end&&big){const ys=series.map(s=>Y(s.y.at(-1))),ord=[...ys.keys()].sort((i,j)=>ys[i]-ys[j]);for(let k=1;k<ord.length;k++)ys[ord[k]]=Math.max(ys[ord[k]],ys[ord[k-1]]+56);const ov=Math.max(0,ys[ord.at(-1)]-(h-52));for(let k=ord.length-1,lim=h-52;k>=0;k--){ys[ord[k]]=Math.min(ys[ord[k]],lim);lim=ys[ord[k]]-56}
+  series.forEach((s,i)=>b+=tx(w-r+14,ys[i]+4,s.v,'font-size="23" font-weight="700"')+`<circle cx="${w-r+19}" cy="${ys[i]+19}" r="5" fill="${s.c}"/>`+tx(w-r+30,ys[i]+24,s.n,'font-size="14" class="m"'))}
+ (o.marks||[]).forEach(m=>b+=`<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="5" fill="#fff" stroke="var(--ink)" stroke-width="2"/>`+tx(X(m.x)+(m.e?-10:10),Y(m.y)+(m.d||-9),m.t,`font-size="14" font-weight="700" text-anchor="${m.e?'end':'start'}"`));
+ el.innerHTML=svg(w,h,b,o.a)+(o.end&&!big?`<p class="note">${series.map(s=>`<span style="display:inline-block;margin-right:16px"><i style="display:inline-block;width:10px;height:10px;border-radius:9px;background:${s.c}"></i> ${s.n} <b style="color:var(--ink)">${s.v}</b></span>`).join('')}</p>`:'');
+ hover(el,w,h,L,r,xs,X,i=>`${o.xn} ${xs[i]}<br>`+series.map(s=>dot(s.c)+(s.n?s.n+': ':'')+(o.tf||o.f)(s.y[i])).join('<br>'))}
+function items(){const el=$('#c-items'),w=el.clientWidth||400,I=R.insurer.items,ord=['Fund fee','Contribution fee','Pension margin','Death cover margin','Commission','Selling and set-up','Admin and investment','Cost of capital','Tax'],rows=[...ord.map(k=>[k,I[k]]),['Profit',R.insurer.profit]],L=148,rg=64,lo=Math.min(0,...rows.map(r=>r[1])),hi=Math.max(...rows.map(r=>r[1])),pl=L+58,X=v=>pl+(v-lo)*(w-pl-rg)/(hi-lo);let b='';
+ rows.forEach(([k,v],i)=>{const y=i*28+(k=='Profit'?8:0),a=Math.min(X(0),X(v)),z=Math.abs(X(v)-X(0));if(k=='Profit')b+=`<line x1="0" x2="${w}" y1="${y-3}" y2="${y-3}" stroke="var(--ink)"/>`;b+=tx(0,y+17,k,`font-size="14"${k=='Profit'?' font-weight="700"':''}`)+`<rect x="${a}" y="${y+4}" width="${Math.max(1,z)}" height="17" rx="2" fill="${k=='Profit'?'var(--ink)':v<0?'var(--own)':'var(--calm)'}"/>`+tx(v<0?a-6:a+z+6,y+17,rs(v),`font-size="13"${v<0?' text-anchor="end"':''}${k=='Profit'?' font-weight="700"':''}`)});el.innerHTML=svg(w,292,b,'Profit items per customer')}
+function hist(){const el=$('#c-hist'),w=el.clientWidth||400,h=290,H=R.insurer.hist,E=R.insurer.edges,mx=Math.max(...H),bw=(w-20)/H.length,Y=v=>h-34-v/mx*(h-70);let b='',names=[];
+ H.forEach((v,i)=>{b+=`<rect x="${10+i*bw+1}" y="${Y(v)}" width="${bw-2}" height="${h-34-Y(v)}" fill="${E[i+1]<=1e-9?'var(--own)':'var(--calm)'}"/>`;names.push(i)});b+=`<line x1="10" x2="${w-10}" y1="${h-34}" y2="${h-34}" stroke="var(--ink)"/>`;
+ [-.5,0,.5,1,1.5].forEach(v=>{const x=10+(v+.5)/2*(w-20);b+=tx(x,h-14,v==-.5?'−50%':v==1.5?'150%':pct(v),`text-anchor="${v==-.5?'start':v==1.5?'end':'middle'}" font-size="13" class="m"`)});const z=10+.25*(w-20);b+=`<line x1="${z}" x2="${z}" y1="8" y2="${h-34}" stroke="var(--ink)" stroke-dasharray="2 4"/>`+tx(z-8,20,`Loss ${p1(R.insurer.loss)}`,'text-anchor="end" font-size="14" font-weight="700"')+tx(z+8,20,`Profit ${p1(1-R.insurer.loss)}`,'font-size="14" font-weight="700"');
+ el.innerHTML=svg(w,h,b,'Spread of insurer margin');hover(el,w,h,10,10,names,i=>10+(i+.5)*bw,i=>`Margin ${pct(E[i]).replace('-','−')} to ${pct(E[i+1]).replace('-','−')}<br>${p1(H[i])} of futures`)}
+/* ---------- words and tables */
+function render(){const s=R.settings,I=R.income,f=R.insurer,one=1-f.pays,V=R.verdict,ok=V.filter(v=>v.ok).length,base=Object.keys(S).every(k=>Math.abs(s[k]-BASE.settings[k])<1e-9);
+ document.querySelectorAll('[data-v]').forEach(e=>{const k=e.dataset.v;e.textContent=k=='pension_share'?pct(1-s.emergency_share):pct(s[k],s[k]*100%1>1e-6&&s[k]*100%1<.999?1:0)});
+ const c=V.filter(v=>v.side=='Customer').every(v=>v.ok),i=V.filter(v=>v.side=='Insurer').every(v=>v.ok);
+ $('#v-head').textContent=c&&i?'It works for both sides':c?'It works for the customer, but not the insurer':i?'It works for the insurer, but not fully for the customer':'It falls short for both sides';
+ $('#v-sub').textContent=`${ok} of ${V.length} tests passed across ${s.futures.toLocaleString('en-IN')} futures, ${base?'with our proposed design':'with your settings'}.`;
+ const L=[['Income runs out less than half as often as in their own fund',pct(I.normal.runs_out)+' to '+p1(one)],['The same holds if the fund falls '+pct(s.bad_start)+' in the first year',pct(I.bad_start.runs_out)+' to '+p1(one)],['Better overall than an own fund paying the same income',null],['Average margin is above 15%',null],['Loses money in fewer than 10% of futures',null],['Can pay every pension in 99% of futures',null]];
+ $('#verdict').innerHTML=V.map((v,k)=>`<li><b class="${v.ok?'p':'f'}">${v.ok?'Pass':'Fail'}</b><span>${L[k][0]}<small>${v.side}</small></span><span>${L[k][1]||(k==2?(v.value>=0?'+':'−')+pct(Math.abs(v.value),1)+' score':pct(v.value,1).replace('-','−'))}</span></li>`).join('');
+ const n=x=>Math.round(100*x);
+ $('#t-cust').innerHTML=`If couples manage the money themselves, the income runs out for <b>${n(I.normal.runs_out)} in 100</b>. If their fund falls ${pct(s.bad_start)} in the first year, that becomes <b>${n(I.bad_start.runs_out)} in 100</b>. With One Pension, the insurer can't pay every pension in <b>${p1(one)}</b> of futures.`;
+ const xs=[...Array(51).keys()].map(k=>60+k),y=k=>I[k].curve.slice(0,51);
+ lines('#c-curve',[{n:`Own fund, falls ${pct(s.bad_start)}`,v:pct(I.bad_start.curve[50]),c:'var(--own)',y:y('bad_start'),w:3},{n:'Own fund, all futures',v:pct(I.normal.curve[50]),c:'var(--calm)',y:y('normal'),w:3},{n:'One Pension',v:p1(one),c:'var(--one)',y:xs.map(()=>one),w:4}],xs,{h:360,f:v=>pct(v),tf:p1,end:1,x0:60,step:10,xn:'Customer aged',min:.1,a:'Share of couples whose income has run out, by age'});
+ const [a,m,z]=R.pension_today;$('#t-pen').innerHTML=`Saving ${rs(s.contribution)} a month from age ${s.start_age} typically gives <b>${rs(m)} a month in today's money</b>, plus ${lakh(R.emergency_today)} for emergencies. In 8 out of 10 futures, the pension is between ${rs(a)} and ${rs(z)}. It depends on markets until 60 and is fixed after that, apart from its yearly rise.`;
+ $('#t-ins').innerHTML=`On average, the insurer ${R.insurer.profit>=0?'earns':'loses'} <b>${rs(Math.abs(f.profit))} per customer</b> in today's money, a margin of ${pct(f.margin,1).replace('-','−')}. It loses money in ${p1(f.loss)} of futures and can pay every pension in ${pct(f.pays,1)}.`;
+ items();hist();const run=f.running.slice(0,R.years+35),rx=run.map((_,k)=>k+1);
+ lines('#c-run',[{n:'',c:'var(--ink)',y:run}],rx,{h:290,l:62,f:v=>v===0?'0':(v<0?'−':'')+'₹'+(Math.abs(v)>=1e5?(Math.abs(v)/1e5).toFixed(1)+'L':Math.round(Math.abs(v)/1e3)+'k'),tf:rs,x0:0,step:10,xn:'Year',a:'Running profit per policy',marks:f.breakeven&&f.breakeven<=run.length?[{x:f.breakeven,y:run[f.breakeven-1],t:'Breaks even in year '+f.breakeven,d:24}]:[]});
+ const sx=f.stay.map((_,k)=>s.start_age+k);lines('#c-stay',[{n:'',c:'var(--ink)',y:f.stay}],sx,{h:290,f:v=>pct(v),tf:p1,x0:0,step:5,xn:'Age',a:'Share of customers still in the plan',marks:[{x:60,y:f.stay.at(-1),t:pct(f.stay.at(-1))+' at 60',e:1,d:-30}]});
+ const C=R.customer,cr=C['Own fund, careful'],op=C['One Pension'];
+ $('#lim').innerHTML=[`<b>Most customers don't reach 60 in the plan.</b> Only ${n(f.stay.at(-1))} in 100 do, because the model uses the rate at which people leave life insurance policies today.`,
+  cr.score>op.score?`<b>A retiree who re-plans spending every year scores higher overall</b> (${cr.score.toFixed(2)} against ${op.score.toFixed(2)}), but their income drops sharply in some year in ${pct(cr.short)} of futures.`:`<b>Re-planning spending every year scores lower overall here</b> (${cr.score.toFixed(2)} against ${op.score.toFixed(2)}), but that depends on how much someone dislikes risk.`,
+  `<b>The pension rises by a fixed ${pct(s.pension_rise,s.pension_rise*100%1?1:0)}.</b> If prices rise faster, it buys less.`,`<b>It can't replace saving.</b> A small contribution still gives a small pension.`,`<b>If everyone lives much longer than expected, the insurer is at risk.</b> Sharing the risk covers one couple living long, not a whole generation doing so.`,`<b>Insurer costs are estimates.</b> Companies don't publish them for each product.`].map(t=>`<li>${t}</li>`).join('');
+ $('#t-full').innerHTML=`<table><thead><tr><th>Option</th><th class="n">Runs out</th><th class="n">Falls short</th><th class="n">Typically left to family</th><th class="n">Overall score</th></tr></thead><tbody>${Object.entries(C).map(([k,v])=>`<tr class="${k=='One Pension'?'us':''}"><td>${k=='Own fund, careful'?'Own fund, re-planned every year':k=='Own fund'?'Own fund, same income':k}</td><td class="n">${p1(v.runs_out)}</td><td class="n">${p1(v.short)}</td><td class="n">${lakh(v.legacy)}</td><td class="n">${v.score.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
+ const src=[['Death rates','Indian Assured Lives Mortality 2012-14','<a href="https://actuariesindia.org/mortality-table">Institute of Actuaries of India</a>, printed in the IRDAI Annual Report 2021-22','Published'],['Women live longer after 60','1.7 years longer than men','<a href="https://censusindia.gov.in/nada/index.php/catalog/44377/download/48050/SRS-Abridged_Life_Tables_2016-2020.pdf">SRS life tables 2016-20</a>','Published'],
+  ['Shape of market ups and downs','Nifty 50 with dividends, 2001-25','<a href="https://strota.in/nifty-50-returns">Strota</a>','Published'],['Bond yield movements','10-year government bonds, 2010-25','<a href="https://taxindiaonline.com/RC2/union_budget/ub2026-27/es2025-26/stat/tab3.7.pdf">Economic Survey 2025-26</a>','Published'],['Inflation movements','Consumer prices, 2001-25','<a href="https://fred.stlouisfed.org/series/FPCPITOTLZGIND">World Bank, via FRED</a>','Published'],
+  ['Customers leaving in years 1 to 5','Middle figure of 21 insurers','<a href="https://cafemutual.com/news/insurance/39390-persistency-ratio-h1-fy27-which-life-insurer-has-the-most-loyal-customers">Cafemutual, November 2026</a>','Published'],['Average share return',pct(s.equity_return,1)+' a year','Set so savings grow about 9% a year before fees; below Nifty history','Estimate'],['Average bond yield and inflation',pct(s.bond_yield,1)+' and '+pct(s.inflation,1),'Close to recent Indian averages','Estimate'],
+  ['Lifespans rising','Death rates fall '+pct(s.improvement,1)+' a year','Matches the <a href="https://d-nb.info/1388390752/34">UN-based projection</a> for Indian life expectancy at 60','Estimate'],['Customers leaving after year 5',pct(.06*s.leave_scale,1)+' a year','A little below the rates seen in years 4 and 5','Estimate'],['Insurer costs','About 10% of contributions','Checked against <a href="https://www.jmfinancialservices.in/market-news-and-insights/1686981">SBI Life\'s 10.6% total cost ratio</a>','Estimate']];
+ $('#t-src').innerHTML=`<table><thead><tr><th>Input</th><th>What the model uses</th><th>Source</th><th>Type</th></tr></thead><tbody>${src.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;life(false)}
+/* ---------- code */
+let cur='model.py';const show=f=>{cur=f;$('#src').textContent=FILES[f];$('#src').scrollTop=0;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.textContent==f))};
+$('#tabs').innerHTML=SHOWN.map(f=>`<button role="tab">${f}</button>`).join('');document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.textContent));show(cur);
+$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(FILES[cur]);e.target.textContent='Copied '+cur}catch{const r=document.createRange();r.selectNodeContents($('#src'));getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='Selected. Press Ctrl+C'}setTimeout(()=>e.target.textContent='Copy this file',1800)};
+function zip(files){const enc=new TextEncoder(),T=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=u=>{let c=~0;for(const x of u)c=T[(c^x)&255]^(c>>>8);return ~c>>>0},out=[],cd=[];let off=0;
+ for(const [n,t] of Object.entries(files)){const nm=enc.encode('one_pension/'+n),d=enc.encode(t),h=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,2048,2],[12,33,2],[14,crc(d),4],[18,d.length,4],[22,d.length,4],[26,nm.length,2]].forEach(([o,v,s])=>s==4?h.setUint32(o,v,true):h.setUint16(o,v,true));out.push(new Uint8Array(h.buffer),nm,d);
+  const c=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,2048,2],[14,33,2],[16,crc(d),4],[20,d.length,4],[24,d.length,4],[28,nm.length,2],[42,off,4]].forEach(([o,v,s])=>s==4?c.setUint32(o,v,true):c.setUint16(o,v,true));cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+ const sz=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22)),k=Object.keys(files).length;[[0,0x06054b50,4],[8,k,2],[10,k,2],[12,sz,4],[16,off,4]].forEach(([o,v,s])=>s==4?e.setUint32(o,v,true):e.setUint16(o,v,true));return new Blob([...out,...cd,new Uint8Array(e.buffer)],{type:'application/zip'})}
+$('#zip').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(zip(FILES));a.download='one_pension_code.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+(()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/i),repo=location.pathname.split('/').filter(x=>x&&!x.includes('.'))[0];const u=REPO_URL||(m?`https://github.com/${m[1]}/${repo||m[0]}`:'');if(u){$('#gh').href=u;$('#gh').hidden=false}})();
+/* When hosted, use the .py files beside this page, so an edit there takes effect without rebuilding. */
+if(location.protocol.startsWith('http'))SHOWN.forEach(async f=>{try{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)return;const t=await r.text();if(/^\s*<(!doctype|html)/i.test(t))return;if(t!==FILES[f]){FILES[f]=t;if(cur==f)show(f)}}catch{}});
+render();say('These results use our proposed design. Press Run to test it live.');
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=rw){rw=innerWidth;clearTimeout(window._r);window._r=setTimeout(render,120)}});document.fonts&&document.fonts.ready.then(render);
+</script>
+</body>
+</html>
